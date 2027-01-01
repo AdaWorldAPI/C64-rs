@@ -8,15 +8,18 @@ const NOTES: usize = 16;
 const NOTE_SAMPLES: usize = SAMPLE_RATE as usize * 12 / 50;
 const PAL_CLOCK: f32 = 985_248.0;
 
-fn midi(word: u16) -> f32 {
+pub fn midi(word: u16) -> f32 {
     let hz = f32::from(word) * PAL_CLOCK / 16_777_216.0;
     69.0 + 12.0 * (hz / 440.0).log2()
 }
 
-fn perform(words: &[u16; NOTES], section: u32) -> Vec<f32> {
+pub fn perform(words: &[u16; NOTES], section: u32) -> Option<Vec<f32>> {
     use Articulation::{Detache, Legato, Martele, Spiccato};
     let mut line = Phrase::new(125.0).vibrato(12.0);
     for (i, &word) in words.iter().enumerate() {
+        if !(54.9..=100.0).contains(&midi(word)) {
+            return None;
+        }
         let articulation = match (section % 4, i % 4) {
             (2, 0) => Martele,
             (1, 1 | 3) => Spiccato,
@@ -35,8 +38,10 @@ fn perform(words: &[u16; NOTES], section: u32) -> Vec<f32> {
     let mut pcm = vec![0.0; NOTES * NOTE_SAMPLES * 2];
     let mut peak: f32 = 0.0001;
     for (i, (out, stereo)) in pcm
-        .chunks_exact_mut(2)
-        .zip(&take.audio[first..])
+        .as_chunks_mut::<2>()
+        .0
+        .iter_mut()
+        .zip(take.audio.get(first..)?)
         .enumerate()
     {
         let taper = (i.min(NOTES * NOTE_SAMPLES - 1 - i) as f32 / 256.0).min(1.0);
@@ -48,7 +53,7 @@ fn perform(words: &[u16; NOTES], section: u32) -> Vec<f32> {
     for sample in &mut pcm {
         *sample *= 0.85 / peak;
     }
-    pcm
+    Some(pcm)
 }
 
 thread_local! {
@@ -71,11 +76,11 @@ pub extern "C" fn write_note(index: usize, word: u16) -> bool {
 #[no_mangle]
 pub extern "C" fn render(section: u32) -> *const f32 {
     let words = SCORE.with(|score| score.replace([0; NOTES]));
-    if words.contains(&0) {
+    let Some(recording) = perform(&words, section) else {
         return std::ptr::null();
-    }
+    };
     PCM.with(|pcm| {
-        pcm.replace(perform(&words, section));
+        pcm.replace(recording);
         pcm.borrow().as_ptr()
     })
 }
