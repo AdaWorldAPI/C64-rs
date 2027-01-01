@@ -15,3 +15,4 @@ sleigh-compiler = "2.0"
 
 [dev-dependencies]
 c64-core = { path = "../c64-core" }
+serde_json = "1"

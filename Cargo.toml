@@ -7,3 +7,10 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/AdaWorldAPI/C64-rs"
+
+# Cargo ignores patches in a dependency's workspace. The current r2sleigh
+# calls libsla APIs present only in its matching vendored pair.
+[patch.crates-io]
+libsla = { git = "https://github.com/AdaWorldAPI/r2sleigh", branch = "master" }
+libsla-sys = { git = "https://github.com/AdaWorldAPI/r2sleigh", branch = "master" }
+sleigh-compiler = { git = "https://github.com/AdaWorldAPI/r2sleigh", branch = "master" }

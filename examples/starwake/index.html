@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Starwake 64 · Flight lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0a0a13;
+      color: #edeaf6;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1190px, 94%);
+      margin: 3vh auto;
+    }
+    header,
+    nav,
+    .status,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin-bottom: 20px;
+      justify-content: space-between;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+      font-style: italic;
+      font-weight: 950;
+    }
+    strong i {
+      color: #8cf0dc;
+    }
+    strong:before {
+      content: "///";
+      margin-right: 12px;
+      color: #fa779f;
+      letter-spacing: -2px;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: #202033;
+      color: #f6f5ff;
+      border: 1px solid #39374e;
+      border-radius: 7px;
+      padding: 10px 14px;
+      font: bold 13px system-ui;
+    }
+    button:hover,
+    select:hover {
+      border-color: #75e8d2;
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 286px;
+      gap: 18px;
+    }
+    .game {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #141528;
+      touch-action: none;
+      user-select: none;
+      aspect-ratio: 1.6;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+    #intro {
+      position: absolute;
+      inset: 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9% 0 6%;
+      background: linear-gradient(#100d291c, transparent 58%, #07092399);
+    }
+    #intro[hidden] {
+      display: none;
+    }
+    h1 {
+      font-size: clamp(28px, 6.1vw, 84px);
+      font-weight: 1000;
+      font-style: italic;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      margin: 0;
+      color: #fffbdb;
+      text-shadow:
+        0 0.045em #fd719c,
+        0 0.094em #7d347b,
+        0 0.14em #261544;
+      transform: skewX(-6deg);
+    }
+    #intro p {
+      font: 700 clamp(9px, 1.1vw, 14px) monospace;
+      letter-spacing: 0.24em;
+      text-shadow: 0 1px 5px #000;
+      margin-top: 1.5em;
+    }
+    #launch {
+      background: #a0f4dc;
+      color: #0c1a20;
+      border: 0;
+      padding: 13px 36px;
+      font-size: 16px;
+      box-shadow: 0 4px #398b87;
+    }
+    aside {
+      background: #131421;
+      border: 1px solid #29293d;
+      border-radius: 12px;
+      padding: 20px;
+      min-width: 0;
+    }
+    h2,
+    b,
+    small,
+    .status {
+      font: 600 12px monospace;
+      letter-spacing: 0.05em;
+    }
+    h2 {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0 14px;
+      color: #b1accd;
+    }
+    b {
+      color: #8aeed6;
+    }
+    small,
+    footer {
+      color: #acaac7;
+    }
+    small {
+      font-size: 11px;
+    }
+    .status {
+      padding: 14px 0;
+      justify-content: space-between;
+    }
+    .status span:first-child {
+      color: #ffdc75;
+    }
+    #trace {
+      height: 174px;
+      overflow: auto;
+      white-space: pre;
+      font: 13px/1.76 monospace;
+      color: #c3b9eb;
+      margin: 12px 0;
+    }
+    #trace div:first-child {
+      color: #98fce3;
+      background: #193537;
+    }
+    #edges {
+      width: 100%;
+      height: 76px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #34354c;
+      margin: 18px 0;
+    }
+    aside nav {
+      margin-bottom: 12px;
+    }
+    aside button {
+      flex: 1;
+      padding: 8px;
+    }
+    footer {
+      margin-top: 20px;
+      border-top: 1px solid #292941;
+      padding: 14px 0;
+      font-size: 13px;
+    }
+    footer button {
+      margin-left: auto;
+    }
+    #goal {
+      margin: 7px 0;
+      font-size: 16px;
+    }
+    #keys {
+      color: #b4adcc;
+      font-size: 14px;
+    }
+    #pulse {
+      display: none;
+      touch-action: none;
+    }
+    #meter {
+      color: #8cf0dc;
+    }
+    @media (max-width: 890px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      #pulse {
+        display: inline-block;
+      }
+      aside {
+        padding: 14px;
+      }
+      #edges {
+        height: 56px;
+      }
+      #trace {
+        height: 106px;
+      }
+      main {
+        margin: 15px auto;
+      }
+      nav {
+        gap: 5px;
+      }
+      button,
+      select {
+        font-size: 12px;
+        padding: 8px;
+      }
+      #launch {
+        padding: 9px 24px;
+        font-size: 14px;
+      }
+      .status {
+        gap: 5px;
+        font-size: 11px;
+      }
+      h1 {
+        font-size: 9vw;
+      }
+    }
+    @media (pointer: coarse) {
+      #pulse {
+        display: inline-block;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>STARWAKE <i>64</i></strong>
+      <nav>
+        <select id="skin" aria-label="Video">
+          <option value="light">Afterglow</option>
+          <option value="vic">C64 bitmap</option>
+        </select>
+        <select id="voice" aria-label="Music">
+          <option value="strings">Violin + chip</option>
+          <option value="chip">Chip trio</option>
+          <option value="mute">Mute</option>
+        </select>
+        <button id="pause">Pause</button><button id="restart">Restart</button>
+      </nav>
+    </header>
+    <div class="grid">
+      <section>
+        <div class="game">
+          <canvas width="320" height="200"></canvas>
+          <div id="intro">
+            <div>
+              <h1 id="title">STARWAKE</h1>
+              <p id="subtitle">01 &nbsp; / &nbsp; SIGNAL COAST</p>
+            </div>
+            <button id="launch">▶ &nbsp; Launch</button>
+          </div>
+        </div>
+        <div class="status">
+          <span id="gems"></span><span id="hull"></span><span id="meter"></span
+          ><button id="pulse">Pulse</button>
+        </div>
+        <div id="goal">Collect 12 gold prisms. Dodge the red mines.</div>
+        <div id="keys">
+          Fly with arrows, WASD or drag. Space activates your shield. P pauses.
+        </div>
+      </section>
+      <aside>
+        <h2>FLIGHT TRACE <b id="live">● LIVE</b></h2>
+        <small id="stats"></small>
+        <svg
+          id="edges"
+          viewBox="0 0 240 72"
+          aria-label="Executed block sequence"
+        ></svg>
+        <h2>SLEIGH LISTING <b id="pc"></b></h2>
+        <div id="trace"></div>
+        <nav>
+          <button id="step">Step frame</button
+          ><button id="next">Next block</button>
+        </nav>
+        <small id="pos"></small>
+        <hr />
+        <h2>SID VOICES <b>PAL</b></h2>
+        <small id="freq"></small>
+        <p><small id="audio">Violin starts rendering at launch</small></p>
+      </aside>
+    </div>
+    <footer>
+      6502 → R2IL → WebAssembly &nbsp; · &nbsp; 64 KiB guest RAM
+      <button id="download">↓ Game .prg</button>
+    </footer>
+  </main>
+  <script>
+    /* bundle */
+  </script>
+</html>

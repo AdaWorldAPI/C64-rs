@@ -135,7 +135,11 @@ mod tests {
             .iter()
             .filter_map(|op| match op {
                 R2ILOp::Copy { dst, .. } if dst.space == SpaceId::Ram => Some(dst.offset),
-                R2ILOp::Store { addr, .. } if addr.space == SpaceId::Ram => Some(addr.offset),
+                R2ILOp::Store {
+                    space: SpaceId::Ram,
+                    addr,
+                    ..
+                } if addr.space == SpaceId::Const => Some(addr.offset),
                 _ => None,
             })
             .collect();
