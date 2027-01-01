@@ -1,0 +1,10 @@
+[package]
+name = "starwake"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+ndarray = { git = "https://github.com/AdaWorldAPI/ndarray", rev = "0c1a0490f54a8dbc4d0c2784d9ea3485f95f37d3", default-features = false, features = ["std"] }
